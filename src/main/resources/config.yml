@@ -1,0 +1,13 @@
+max-bots: 10
+health: 20.0
+damage-multiplier: 1.0
+drop-items-on-death: true
+# keep = bot zostaje na liscie jako martwy, remove = znika
+on-death: keep
+allow-pvp: true
+owner-can-hurt-bots: false
+ai-interval-ticks: 5
+teleport-distance: 32
+work-radius: 16
+autosave-seconds: 60
+formations: [LINE, V, CIRCLE, SQUARE, COLUMNS, FILE]
