@@ -1,0 +1,14 @@
+name: BBT
+version: 1.0.0
+main: pl.bbt.BBTPlugin
+api-version: '1.21.11'
+description: Bot Battle Team
+depend: [Citizens]
+commands:
+  bbt:
+    description: Bot Battle Team
+    permission: bbt.use
+permissions:
+  bbt.use: { default: true }
+  bbt.admin: { default: op }
+  bbt.limit.bypass: { default: op }
