@@ -1,0 +1,8 @@
+# x,y,z,MATERIAL wzgledem bloku nad tym, na ktory patrzysz
+blocks:
+  - "0,0,0,COBBLESTONE"
+  - "1,0,0,COBBLESTONE"
+  - "2,0,0,COBBLESTONE"
+  - "0,0,1,COBBLESTONE"
+  - "1,0,1,COBBLESTONE"
+  - "2,0,1,COBBLESTONE"
