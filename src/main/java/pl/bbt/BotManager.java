@@ -136,7 +136,7 @@ public final class BotManager {
         despawn(b);
         NPC npc = registry.createNPC(EntityType.PLAYER, b.nick);
         npc.setProtected(false);
-        npc.data().set(NPC.Metadata.ITEM_PICKUP, true);      // kontrolowane w Listeners
+        npc.data().set(NPC.Metadata.PICKUP_ITEMS, true);      // kontrolowane w Listeners
         npc.data().set(NPC.Metadata.DROPS_ITEMS, false);
         npc.data().set(NPC.Metadata.RESPAWN_DELAY, -1);
         SkinTrait skin = npc.getOrAddTrait(SkinTrait.class);
