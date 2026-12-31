@@ -391,18 +391,7 @@ public final class Brain {
             if (it.next() instanceof FurnaceRecipe r && r.getInputChoice().test(input)) return r;
         return null;
     }
-
-    private void smelt(Bot b, Player owner) {
-        if (b.workBlock == null || !(b.workBlock.getState(false) instanceof Furnace furnace)) { finish(b); return; }
-        if (!reach(b, b.workBlock.getLocation().add(0.5, 0.5, 0.5), 4)) return;
-        if (now < b.waitUntil) return;
-        b.waitUntil = now + 40;
-        if (!mayUse(owner, b.workBlock)) { finish(b); return; }
-        FurnaceInventory inv = furnace.getInventory();
-        ItemStack result = inv.getResult();
-        if (!Bot.empty(result)) inv.setResult(b.store(result));
-        if (Bot.empty(inv.getSmelting())) {
-      private void smelt(Bot b, Player owner) {
+        private void smelt(Bot b, Player owner) {
         if (b.workBlock == null || !(b.workBlock.getState(false) instanceof Furnace furnace)) { finish(b); return; }
         if (!reach(b, b.workBlock.getLocation().add(0.5, 0.5, 0.5), 4)) return;
         if (now < b.waitUntil) return;
@@ -493,4 +482,4 @@ public final class Brain {
                     if (o.getRelative(x, y, z).getType() == Material.CRAFTING_TABLE) return true;
         return false;
     }
-    }
+}
