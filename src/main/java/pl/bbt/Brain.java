@@ -18,6 +18,7 @@ import org.bukkit.util.Vector;
 
 import java.io.File;
 import java.util.*;
+import java.util.Comparator;
 
 /** Logika AI: walka, jedzenie, zadania. */
 public final class Brain {
