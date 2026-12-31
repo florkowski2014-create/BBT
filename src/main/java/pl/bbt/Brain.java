@@ -402,4 +402,95 @@ public final class Brain {
         ItemStack result = inv.getResult();
         if (!Bot.empty(result)) inv.setResult(b.store(result));
         if (Bot.empty(inv.getSmelting())) {
-  
+      private void smelt(Bot b, Player owner) {
+        if (b.workBlock == null || !(b.workBlock.getState(false) instanceof Furnace furnace)) { finish(b); return; }
+        if (!reach(b, b.workBlock.getLocation().add(0.5, 0.5, 0.5), 4)) return;
+        if (now < b.waitUntil) return;
+        b.waitUntil = now + 40;
+        if (!mayUse(owner, b.workBlock)) { finish(b); return; }
+        FurnaceInventory inv = furnace.getInventory();
+        ItemStack result = inv.getResult();
+        if (!Bot.empty(result)) inv.setResult(b.store(result));
+        if (Bot.empty(inv.getSmelting())) {
+            int in = b.find(i -> recipeFor(i) != null && !i.getType().isEdible() && !Gear.isGear(i.getType())
+                    && (i.getType().name().startsWith("RAW_") || i.getType().name().endsWith("_ORE")
+                    || i.getType() == Material.SAND || i.getType() == Material.COBBLESTONE));
+            if (in < 0) in = b.find(i -> i.getType().isEdible() && recipeFor(i) != null);
+            if (in < 0) { finish(b); return; }
+            inv.setSmelting(b.get(in).clone());
+            b.inv.setItem(in, null);
+        }
+        if (Bot.empty(inv.getFuel())) {
+            int fuel = b.find(i -> i.getType() == Material.COAL || i.getType() == Material.CHARCOAL
+                    || i.getType().name().endsWith("_PLANKS"));
+            if (fuel >= 0) { inv.setFuel(b.get(fuel).clone()); b.inv.setItem(fuel, null); }
+            else if (furnace.getBurnTime() <= 0) { owner.sendMessage("§e" + b.nick + ": brak paliwa."); finish(b); }
+        }
+    }
+
+    private void deposit(Bot b, Player owner) {
+        if (b.workBlock == null || !(b.workBlock.getState(false) instanceof Container c)) { finish(b); return; }
+        if (!reach(b, b.workBlock.getLocation().add(0.5, 0.5, 0.5), 4)) return;
+        if (mayUse(owner, b.workBlock)) {
+            for (int i = 0; i < Bot.STORAGE; i++) {
+                ItemStack it = b.get(i);
+                if (Bot.empty(it) || Gear.isGear(it.getType()) || it.getType().isEdible()) continue;
+                Map<Integer, ItemStack> left = c.getInventory().addItem(it.clone());
+                b.inv.setItem(i, left.isEmpty() ? null : left.values().iterator().next());
+            }
+        }
+        finish(b);
+    }
+
+    /** Crafting z przedmiotow bota. Zwraca false, gdy brakuje skladnikow lub stolu. */
+    public boolean craft(Bot b, Material result) {
+        if (!b.alive()) return false;
+        for (Recipe r : Bukkit.getRecipesFor(new ItemStack(result))) {
+            List<RecipeChoice> need = new ArrayList<>();
+            boolean large;
+            if (r instanceof ShapedRecipe s) {
+                for (String row : s.getShape())
+                    for (char ch : row.toCharArray()) {
+                        RecipeChoice c = s.getChoiceMap().get(ch);
+                        if (c != null) need.add(c);
+                    }
+                large = s.getShape().length > 2 || s.getShape()[0].length() > 2;
+            } else if (r instanceof ShapelessRecipe s) {
+                need.addAll(s.getChoiceList());
+                large = need.size() > 4;
+            } else continue;
+            if (large && !tableNearby(b)) continue;
+            int[] used = new int[Bot.STORAGE];
+            boolean ok = true;
+            for (RecipeChoice c : need) {
+                boolean found = false;
+                for (int i = 0; i < Bot.STORAGE && !found; i++) {
+                    ItemStack it = b.get(i);
+                    if (!Bot.empty(it) && it.getAmount() > used[i] && c.test(it)) { used[i]++; found = true; }
+                }
+                ok &= found;
+            }
+            if (!ok) continue;
+            for (int i = 0; i < Bot.STORAGE; i++) {
+                if (used[i] == 0) continue;
+                Material m = b.get(i).getType();
+                int n = used[i];
+                b.take(i, n);
+                if (m == Material.MILK_BUCKET) b.store(new ItemStack(Material.BUCKET, n));
+            }
+            ItemStack rest = b.store(r.getResult());
+            if (rest != null) b.entity.getWorld().dropItemNaturally(b.entity.getLocation(), rest);
+            return true;
+        }
+        return false;
+    }
+
+    private boolean tableNearby(Bot b) {
+        Block o = b.entity.getLocation().getBlock();
+        for (int x = -4; x <= 4; x++)
+            for (int y = -2; y <= 2; y++)
+                for (int z = -4; z <= 4; z++)
+                    if (o.getRelative(x, y, z).getType() == Material.CRAFTING_TABLE) return true;
+        return false;
+    }
+    }
